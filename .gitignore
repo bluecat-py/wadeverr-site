@@ -1,0 +1,4 @@
+private/
+plaintext/
+*.env
+Thumbs.db
