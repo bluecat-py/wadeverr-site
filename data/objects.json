@@ -1,0 +1,52 @@
+[
+  {
+    "id": "about",
+    "title": "About",
+    "text": "This is placeholder text. The real About page is coming soon: who made this room, and what this little corner of the internet is for."
+  },
+  {
+    "id": "guitar",
+    "title": "Guitar",
+    "text": "Tuning up... songs coming soon."
+  },
+  {
+    "id": "journal",
+    "title": "Journal",
+    "text": "Still blank. Check back soon."
+  },
+  {
+    "id": "sketchbook",
+    "title": "Sketchbook",
+    "text": "Nothing here yet. The drawings are still on their way."
+  },
+  {
+    "id": "camera",
+    "title": "Camera",
+    "text": "Nothing recorded yet."
+  },
+  {
+    "id": "jar",
+    "title": "Jar of nuts",
+    "text": "Nothing here yet. Check back soon."
+  },
+  {
+    "id": "matcha",
+    "title": "Matcha",
+    "text": "Nothing here yet. Check back soon."
+  },
+  {
+    "id": "tv",
+    "title": "TV",
+    "text": "Nothing here yet. Check back soon."
+  },
+  {
+    "id": "door",
+    "title": "Door",
+    "text": "Nothing here yet. Check back soon."
+  },
+  {
+    "id": "cat",
+    "title": "Cat",
+    "text": "This corner is still being put together. Check back soon."
+  }
+]
