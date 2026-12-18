@@ -1,0 +1,311 @@
+/* wadeverr.space: room page shell (T2). Plain CSS, no external requests. */
+
+:root {
+  --page-bg: #15121f;
+  --ink: #f6ecd2;               /* cream: outlines, text */
+  --glow: rgba(255, 232, 170, 0.9);
+  --panel-bg: #231d33;
+  --panel-line: rgba(246, 236, 210, 0.55);
+
+  /* Visible height. app.js overwrites it with window.innerHeight, which is
+     more reliable than vh in in-app browsers; these are the no-JS fallbacks. */
+  --app-h: 100vh;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+@supports (height: 100dvh) {
+  :root { --app-h: 100dvh; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--page-bg);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.modal-open { overflow: hidden; }
+
+body {
+  margin: 0;
+  min-height: var(--app-h);
+  background: var(--page-bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Page and room ---------- */
+
+.page {
+  min-height: var(--app-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+}
+
+/* The room is 4:3 and always shown whole: as wide as the page allows, but
+   never taller than the visible height (so landscape/desktop fits the height,
+   portrait fits the width). */
+.room {
+  position: relative;
+  width: 100%;
+  width: min(100%, calc((var(--app-h) - var(--safe-t) - var(--safe-b)) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  flex: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.room-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-user-drag: none;
+}
+
+/* ---------- Hotspot overlay ---------- */
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;                       /* only .hs-hit takes events */
+  /* Glow is applied to the whole overlay (not to the polygons) because CSS
+     filters on inner SVG elements are not reliable in Safari. Only the hovered
+     or focused outline is visible, so only it glows. */
+  filter: drop-shadow(0 0 5px var(--glow));
+}
+
+.hs {
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hs-outline {
+  fill: rgba(255, 244, 214, 0.14);
+  stroke: var(--ink);
+  stroke-width: 3;                            /* 1 SVG unit = 1 CSS px, see app.js */
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+/* The exact polygon: invisible, takes pointer events. */
+.hs-core {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+/* Invisible padded tap area, drawn under all exact polygons. app.js sets its
+   stroke-width (CSS px) so it extends hitPadding past the shape and is
+   never smaller than 44 CSS px. */
+.hs-pad {
+  fill: transparent;
+  stroke: transparent;
+  stroke-linejoin: round;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* .is-hot is set by app.js on mouse hover and on touch press.
+   Separate rules on purpose: one unsupported selector would drop a whole list. */
+.hs.is-hot .hs-outline { opacity: 1; }
+.hs:focus-visible .hs-outline { opacity: 1; }
+@supports not selector(:focus-visible) {
+  .hs:focus .hs-outline { opacity: 1; }
+}
+
+.hs-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 4px 10px;
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  background: rgba(21, 18, 31, 0.94);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.hs-label.is-visible { opacity: 1; }
+
+/* ---------- Fallback menu (portrait phones only) ---------- */
+
+.menu {
+  display: none;
+  width: 100%;
+  padding: 14px 12px 6px;
+}
+
+.menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .menu { display: block; }
+}
+
+.menu-btn,
+.modal-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-btn:hover,
+.modal-links a:hover { background: rgba(246, 236, 210, 0.12); }
+
+.menu-btn:active,
+.modal-links a:active { background: rgba(246, 236, 210, 0.22); }
+
+.menu-btn:focus-visible,
+.modal-links a:focus-visible,
+.modal-close:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.status {
+  max-width: 36rem;
+  margin: 12px 16px 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.status[hidden] { display: none; }
+
+/* ---------- Card (modal) ---------- */
+
+.modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, var(--safe-t)) max(16px, var(--safe-r)) max(16px, var(--safe-b)) max(16px, var(--safe-l));
+  background: rgba(10, 8, 18, 0.74);
+}
+
+.modal[hidden] { display: none; }
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px 22px 22px;
+  border: 2px solid var(--panel-line);
+  border-radius: 16px;
+  background: var(--panel-bg);
+  outline: none;                              /* focused by script on open */
+  animation: card-in 0.18s ease-out;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.modal-card h2 {
+  margin: 0 44px 12px 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.modal-body p { margin: 0 0 0.75em; }
+.modal-body p:last-child { margin-bottom: 0; }
+
+.modal-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.modal-close:hover { background: rgba(246, 236, 210, 0.12); }
+
+.modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modal-links:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
