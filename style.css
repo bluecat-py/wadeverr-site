@@ -7,6 +7,14 @@
   --panel-bg: #231d33;
   --panel-line: rgba(246, 236, 210, 0.55);
 
+  /* The room's size ratio. This is the ONE place that defines it: it is the
+     default, and app.js overwrites both numbers with the real pixel size of
+     assets/room/room-master.webp once the image has loaded. Keep it equal to the
+     image so there is no jump on load; if the master is replaced by a different
+     size nothing else needs editing. */
+  --room-w: 1672;
+  --room-h: 941;
+
   /* Visible height. app.js overwrites it with window.innerHeight, which is
      more reliable than vh in in-app browsers; these are the no-JS fallbacks. */
   --app-h: 100vh;
@@ -34,9 +42,25 @@ html.modal-open { overflow: hidden; }
 body {
   margin: 0;
   min-height: var(--app-h);
-  background: var(--page-bg);
+  /* No background on body: the backdrop below is painted behind it, and
+     html's --page-bg shows through as the fallback. */
   color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Backdrop: a tiny pre-blurred, pre-darkened copy of the master (about 64 px
+   wide, generated once, no runtime blur), stretched over the whole screen. It
+   fills the bars beside/above the room. A fixed pseudo-element is used instead
+   of background-attachment: fixed, which is unreliable on iOS. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--page-bg) url("assets/room/room-bg.webp") center / cover no-repeat;
 }
 
 .sr-only {
@@ -62,15 +86,17 @@ body {
   padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
 }
 
-/* The room is 4:3 and always shown whole: as wide as the page allows, but
-   never taller than the visible height (so landscape/desktop fits the height,
-   portrait fits the width). */
+/* The room keeps the image's own ratio (--room-w / --room-h) and is always shown
+   whole: as wide as the page allows, but never taller than the visible height.
+   Whichever limit is hit first, the leftover space shows the backdrop. */
 .room {
   position: relative;
   width: 100%;
-  width: min(100%, calc((var(--app-h) - var(--safe-t) - var(--safe-b)) * 4 / 3));
-  aspect-ratio: 4 / 3;
+  width: min(100%, calc((var(--app-h) - var(--safe-t) - var(--safe-b)) * var(--room-w) / var(--room-h)));
+  aspect-ratio: var(--room-w) / var(--room-h);
   flex: none;
+  /* Soft edge so the room does not look like a pasted rectangle. */
+  box-shadow: 0 0 40px 14px rgba(0, 0, 0, 0.55);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -80,6 +106,7 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;          /* never stretched, even in the instant before app.js reads the real size */
   -webkit-user-drag: none;
 }
 
@@ -161,7 +188,16 @@ body {
 
 .hs-label.is-visible { opacity: 1; }
 
-/* ---------- Fallback menu (portrait phones only) ---------- */
+/* ---------- Portrait phones: rotate message + fallback menu ---------- */
+
+.rotate {
+  display: none;
+  margin: 0;
+  padding: 0 24px 2px;
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: center;
+}
 
 .menu {
   display: none;
@@ -179,7 +215,11 @@ body {
   list-style: none;
 }
 
+/* The one "portrait phone" condition. The room is wide-only, so here it is
+   hidden (taking its hotspots with it) and replaced by the message and menu. */
 @media (orientation: portrait) and (max-width: 600px) {
+  .room { display: none; }
+  .rotate { display: block; }
   .menu { display: block; }
 }
 
@@ -263,7 +303,7 @@ body {
 }
 
 .modal-card h2 {
-  margin: 0 44px 12px 0;
+  margin: 0 0 12px;               /* the title wraps around the floated close button */
   font-size: 1.35rem;
   line-height: 1.25;
 }
@@ -271,16 +311,20 @@ body {
 .modal-body p { margin: 0 0 0.75em; }
 .modal-body p:last-child { margin-bottom: 0; }
 
+/* Sticky, so on a very short screen (landscape phone) the close button stays
+   reachable while a long card is scrolled. */
 .modal-close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 1;
+  margin: -16px -12px 4px 8px;
   width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: var(--panel-bg);
   color: var(--ink);
   font: inherit;
   font-size: 28px;
@@ -289,7 +333,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.modal-close:hover { background: rgba(246, 236, 210, 0.12); }
+.modal-close:hover { background: #342c4b; }
 
 .modal-links {
   display: flex;

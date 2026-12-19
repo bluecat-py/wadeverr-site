@@ -46,6 +46,23 @@
   window.addEventListener('resize', setAppHeight);
   window.addEventListener('orientationchange', setAppHeight);
 
+  /* ---------- The room's ratio comes from the image file itself ---------- */
+
+  var roomImg = document.getElementById('room-img');
+
+  // style.css holds a default for --room-w / --room-h; the real pixel size of the
+  // master replaces it, so swapping the image never needs a code change.
+  function applyImageRatio() {
+    var w = roomImg.naturalWidth;
+    var h = roomImg.naturalHeight;
+    if (!w || !h) { return; }
+    root.style.setProperty('--room-w', String(w));
+    root.style.setProperty('--room-h', String(h));
+    layoutOverlay();
+  }
+  if (roomImg.complete) { applyImageRatio(); }
+  roomImg.addEventListener('load', applyImageRatio);
+
   /* ---------- Loading and validating data ---------- */
 
   function loadJSON(url) {

@@ -1,52 +1,12 @@
 [
-  {
-    "id": "about",
-    "title": "About",
-    "text": "This is placeholder text. The real About page is coming soon: who made this room, and what this little corner of the internet is for."
-  },
-  {
-    "id": "guitar",
-    "title": "Guitar",
-    "text": "Tuning up... songs coming soon."
-  },
-  {
-    "id": "journal",
-    "title": "Journal",
-    "text": "Still blank. Check back soon."
-  },
-  {
-    "id": "sketchbook",
-    "title": "Sketchbook",
-    "text": "Nothing here yet. The drawings are still on their way."
-  },
-  {
-    "id": "camera",
-    "title": "Camera",
-    "text": "Nothing recorded yet."
-  },
-  {
-    "id": "jar",
-    "title": "Jar of nuts",
-    "text": "Nothing here yet. Check back soon."
-  },
-  {
-    "id": "matcha",
-    "title": "Matcha",
-    "text": "Nothing here yet. Check back soon."
-  },
-  {
-    "id": "tv",
-    "title": "TV",
-    "text": "Nothing here yet. Check back soon."
-  },
-  {
-    "id": "door",
-    "title": "Door",
-    "text": "Nothing here yet. Check back soon."
-  },
-  {
-    "id": "cat",
-    "title": "Cat",
-    "text": "This corner is still being put together. Check back soon."
-  }
+  {"id": "about", "title": "About", "text": "Hi, I'm Fathurrahim, an informatics student who likes drawing, guitar and making things.\n\nThis is placeholder text. The real About page is coming soon."},
+  {"id": "guitar", "title": "Songs", "text": "Nothing here yet. The songs are still warming up."},
+  {"id": "journal", "title": "Journal", "text": "Nothing here yet. The pages are still blank, but not for long."},
+  {"id": "sketchbook", "title": "Drawings", "text": "Nothing here yet. The pencil is sharpened, though."},
+  {"id": "camera", "title": "Camera", "text": "Nothing here yet. Photos and videos are on their way."},
+  {"id": "jar", "title": "Jar of nuts", "text": "Nothing here yet. Come back later and look again."},
+  {"id": "matcha", "title": "Matcha", "text": "Nothing here yet. This cup is still brewing."},
+  {"id": "tv", "title": "TV", "text": "Nothing here yet. The channel is still tuning in."},
+  {"id": "door", "title": "Step outside", "text": "Nothing here yet. The door is not quite open."},
+  {"id": "cat", "title": "Cat", "text": "Nothing here yet. Something gentle is coming for this little one."}
 ]
